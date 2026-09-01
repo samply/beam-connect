@@ -199,7 +199,19 @@ where
                 warn!("Timeout requesting beam: {e:#?}. Retrying");
                 continue;
             }
-            Err(e) => break Err(e),
+            Err(e) if (e.is_connect() || e.is_request()) && tries < retries => {
+                warn!("Connection error requesting beam (try {tries}/{retries}): {e:#}. Retrying");
+                // Retry immediately on the first failure since this is usually just a stale pooled connection,
+                // then back off a bit in case the proxy is actually unreachable.
+                let backoff =
+                    Duration::from_millis(200 * (tries as u64 - 1)).min(Duration::from_secs(1));
+                tokio::time::sleep(backoff).await;
+                continue;
+            }
+            Err(e) => {
+                warn!("Error requesting beam after {tries} tries: {e:#?}. Giving up");
+                break Err(e);
+            }
         };
         tracing::trace!("Got beam reply: {resp:#?}");
 
