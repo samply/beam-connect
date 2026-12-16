@@ -105,8 +105,7 @@ pub async fn test_empty_authority() {
         .build()
         .unwrap();
     let res = client
-        .get("http://localhost:8062")
-        .query(&[("foo1", "bar1"), ("foo2", "bar2")])
+        .get("http://localhost:8062/?foo1=bar1&foo2=bar2")
         .header(header::HOST, "echo-get")
         .header(
             header::PROXY_AUTHORIZATION,
