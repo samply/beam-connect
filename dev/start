@@ -34,18 +34,6 @@ export VAULT_TOKEN=$(echo $RANDOM | md5sum | head -c 20; echo;)
 export ARCH=$(docker version --format "{{.Server.Arch}}")
 export TAG=${TAG:-develop-sockets}
 
-function image_for_docker() {
-     # Pick the correct Ubuntu version for the Docker image,
-     # so the locally-built rust binary works regarding libssl
-     if [[ "$(pkg-config --modversion libssl)" =~ ^3.* ]]; then
-          echo "ubuntu:latest" # Use libssl3
-     else
-          echo -n "" # Don't change (uses libssl1.1)
-     fi
-}
-
-export IMGNAME="$(image_for_docker)"
-
 function build() {
     BUILD_DOCKER=0
     BACK=$(pwd)
@@ -81,11 +69,7 @@ function build() {
 function build_docker() {
     BACK2=$(pwd)
     cd $SD
-    if [ -z "$IMGNAME" ]; then
-        docker compose build --build-arg TARGETARCH=$ARCH
-    else
-        docker compose build --build-arg TARGETARCH=$ARCH --build-arg IMGNAME=$IMGNAME
-    fi
+    docker compose build --build-arg TARGETARCH=$ARCH
     cd $BACK2
 }
 
@@ -109,7 +93,6 @@ function start {
 }
 
 function start_ci {
-    unset IMGNAME
     clean
     pki/pki devsetup
     echo "$VAULT_TOKEN" > ./pki/pki.secret
