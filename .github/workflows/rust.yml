@@ -2,6 +2,8 @@ name: Rust
 
 on:
   push:
+    branches-ignore: [renovate/minor]
+    tags: ['**']
   pull_request:
   workflow_dispatch:
   schedule:
